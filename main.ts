@@ -5,6 +5,7 @@ import type { EditorView } from '@codemirror/view';
 import { describeZoom, listHeadings, resolveSubpath, resolveZoom } from './src/outline.ts';
 import type { Heading, ZoomRef } from './src/outline.ts';
 import { currentZoom, zoomAt, zoomExtension, zoomIn, zoomOut, zoomParent, zoomTo } from './src/zoomExtension.ts';
+import { t } from './src/i18n.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
 
 interface ZoomSettings {
@@ -28,22 +29,10 @@ const MAX_PER_TAB = 30;
 
 /** Names and descriptions shared by the 1.13+ declarative tab and the older `display()`. */
 const TEXT = {
-  zoomOnBullet: {
-    name: 'Zoom in when clicking a bullet',
-    desc: 'Click the bullet of a list item in Live Preview to zoom into it. Headings and list items also have the Zoom in command and the editor menu.',
-  },
-  escapeZoomsOut: {
-    name: 'Escape zooms out',
-    desc: 'While zoomed, pressing Escape in the editor goes up one level, and out of the zoom at the top. Leave it off if you use Vim key bindings.',
-  },
-  zoomOnLink: {
-    name: 'Open links to a heading zoomed in',
-    desc: 'Following a link such as [[Note#Heading]] or a link to a list item opens the note zoomed into that section or item. Links to a whole note are not affected.',
-  },
-  rememberZoom: {
-    name: 'Remember the zoom in each tab',
-    desc: 'Going back to a note that was zoomed in a tab zooms it again, also after restarting Obsidian. The zoom is dropped if its heading is gone.',
-  },
+  zoomOnBullet: { name: t('setting.zoomOnBullet.name'), desc: t('setting.zoomOnBullet.desc') },
+  escapeZoomsOut: { name: t('setting.escapeZoomsOut.name'), desc: t('setting.escapeZoomsOut.desc') },
+  zoomOnLink: { name: t('setting.zoomOnLink.name'), desc: t('setting.zoomOnLink.desc') },
+  rememberZoom: { name: t('setting.rememberZoom.name'), desc: t('setting.rememberZoom.desc') },
 };
 
 /** Obsidian does not type the editor's CodeMirror view, but it is there in every markdown editor. */
@@ -59,7 +48,7 @@ class HeadingPicker extends FuzzySuggestModal<Heading> {
     private choose: (heading: Heading) => void,
   ) {
     super(app);
-    this.setPlaceholder('Zoom into a heading');
+    this.setPlaceholder(t('picker.placeholder'));
   }
 
   getItems(): Heading[] {
@@ -107,14 +96,14 @@ export default class ZoomIntoSectionPlugin extends Plugin {
 
     this.addCommand({
       id: 'zoom-heading',
-      name: 'Zoom into a heading…',
+      name: t('command.zoomHeading'),
       icon: 'heading',
       editorCallback: (editor) => {
         const view = viewOf(editor);
         if (!view) return;
         const headings = listHeadings(editor.getValue());
         if (headings.length === 0) {
-          new Notice('This note has no headings.');
+          new Notice(t('notice.noHeadings'));
           return;
         }
         new HeadingPicker(this.app, headings, (h) => {
@@ -126,7 +115,7 @@ export default class ZoomIntoSectionPlugin extends Plugin {
 
     this.addCommand({
       id: 'zoom-in',
-      name: 'Zoom in on the heading or list item at the cursor',
+      name: t('command.zoomIn'),
       icon: 'zoom-in',
       editorCallback: (editor) => {
         const view = viewOf(editor);
@@ -135,7 +124,7 @@ export default class ZoomIntoSectionPlugin extends Plugin {
     });
     this.addCommand({
       id: 'zoom-parent',
-      name: 'Zoom out one level',
+      name: t('command.zoomParent'),
       icon: 'corner-left-up',
       editorCheckCallback: (checking, editor) => {
         const view = viewOf(editor);
@@ -146,7 +135,7 @@ export default class ZoomIntoSectionPlugin extends Plugin {
     });
     this.addCommand({
       id: 'zoom-out',
-      name: 'Zoom out to the whole note',
+      name: t('command.zoomOut'),
       icon: 'zoom-out',
       editorCheckCallback: (checking, editor) => {
         const view = viewOf(editor);
@@ -173,7 +162,7 @@ export default class ZoomIntoSectionPlugin extends Plugin {
         const zoomed = currentZoom(view.state) !== null;
         menu.addItem((item) =>
           item
-            .setTitle(zoomed ? 'Zoom out to the whole note' : 'Zoom in')
+            .setTitle(zoomed ? t('command.zoomOut') : t('menu.zoomIn'))
             .setIcon(zoomed ? 'zoom-out' : 'zoom-in')
             .setSection('selection')
             .onClick(() => (zoomed ? zoomOut(view) : zoomIn(view))),
@@ -184,7 +173,7 @@ export default class ZoomIntoSectionPlugin extends Plugin {
 
   /** The name of the note an editor is showing, for the first crumb. */
   private titleOf(view: EditorView): string {
-    return this.markdownViewOf(view)?.file?.basename ?? 'Note';
+    return this.markdownViewOf(view)?.file?.basename ?? t('crumb.note');
   }
 
   private markdownViewOf(view: EditorView): MarkdownView | null {
@@ -412,19 +401,19 @@ class ZoomSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(TEXT.zoomOnBullet.name)
       .setDesc(TEXT.zoomOnBullet.desc)
-      .addToggle((t) => t.setValue(this.plugin.settings.zoomOnBullet).onChange((v) => this.setControlValue('zoomOnBullet', v)));
+      .addToggle((tg) => tg.setValue(this.plugin.settings.zoomOnBullet).onChange((v) => this.setControlValue('zoomOnBullet', v)));
     new Setting(containerEl)
       .setName(TEXT.escapeZoomsOut.name)
       .setDesc(TEXT.escapeZoomsOut.desc)
-      .addToggle((t) => t.setValue(this.plugin.settings.escapeZoomsOut).onChange((v) => this.setControlValue('escapeZoomsOut', v)));
+      .addToggle((tg) => tg.setValue(this.plugin.settings.escapeZoomsOut).onChange((v) => this.setControlValue('escapeZoomsOut', v)));
     new Setting(containerEl)
       .setName(TEXT.zoomOnLink.name)
       .setDesc(TEXT.zoomOnLink.desc)
-      .addToggle((t) => t.setValue(this.plugin.settings.zoomOnLink).onChange((v) => this.setControlValue('zoomOnLink', v)));
+      .addToggle((tg) => tg.setValue(this.plugin.settings.zoomOnLink).onChange((v) => this.setControlValue('zoomOnLink', v)));
     new Setting(containerEl)
       .setName(TEXT.rememberZoom.name)
       .setDesc(TEXT.rememberZoom.desc)
-      .addToggle((t) => t.setValue(this.plugin.settings.rememberZoom).onChange((v) => this.setControlValue('rememberZoom', v)));
+      .addToggle((tg) => tg.setValue(this.plugin.settings.rememberZoom).onChange((v) => this.setControlValue('rememberZoom', v)));
     renderMore(this.containerEl, (el) => new Setting(el));
   }
 }

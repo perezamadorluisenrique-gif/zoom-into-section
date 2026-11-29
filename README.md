@@ -18,6 +18,8 @@ Nothing in your note changes: zooming only hides lines.
 Works in Live Preview and in source mode, with no fold settings to turn on
 first. In reading view the note shows in full.
 
+**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/zoom-into-section/issues/new/choose) with the text and what it should say.
+
 ## What you can do
 
 | To | Do this |

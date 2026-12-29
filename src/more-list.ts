@@ -2,7 +2,10 @@
 import type { MorePick } from './more-link.ts';
 
 export const PICKS: readonly MorePick[] = [
+	{ id: "link-title-on-paste", name: "Link Title on Paste", desc: "Paste a URL, get a titled Markdown link." },
 	{ id: "dataview-to-bases", name: "Dataview to Bases", desc: "Convert Dataview queries into Bases." },
-	{ id: "line-editing-commands", name: "Line Editing Commands", desc: "Duplicate, join, sort and reverse lines." },
 	{ id: "list-item-callouts", name: "List Item Callouts", desc: "Colour a list item as a callout." },
 ];
+
+/** The page of the last row of the settings block (Pro page or shop), or null for none. */
+export const PRO_PAGE: string | null = 'https://plugins.bolsterfy.com/obsidian-plugins?ref=more-zoom-into-section';
